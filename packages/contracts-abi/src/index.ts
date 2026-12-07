@@ -2,7 +2,7 @@ export * from './v2/launchpad-factory-v1.abi';
 export * from './v2/bonding-curve.abi';
 export * from './v2/launchpad-token.abi';
 export * from './v2/launchpad-v2-factory.abi';
-export * from './v2/launchpad-v2-factory-arc.abi';
+export * from './v2/goton-in-pool-v4-factory.abi';
 export * from './v2/holder-fee-distributor.abi';
 export * from './v2/buyback-burner.abi';
 export * from './v2/liquidity-locker.abi';
@@ -27,7 +27,7 @@ import { getChainAbis } from './chains/registry';
 /**
  * Returns the factory ABI registered for the given chain ID.
  * Typed as the Robinhood factory ABI for backward compatibility with existing call sites;
- * the Arc factory exposes a different (in-pool v4) interface — use `ARC_ABIS.factoryV2` there.
+ * in-pool v4 chains (Arc, Elysium) use `gotonInPoolV4FactoryAbi` instead.
  */
 export function getFactoryV2Abi(chainId?: number): typeof launchpadV2FactoryAbi {
   return getChainAbis(chainId).factoryV2 as unknown as typeof launchpadV2FactoryAbi;

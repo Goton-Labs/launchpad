@@ -82,6 +82,11 @@ contract GotonV4HookV2ForkTest is ArcV4LaunchForkTest {
         vm.warp(block.timestamp + hook.PAUSE_MAX());
         _rawBuy(token, 10e6);
 
+        // ...and cannot be chained: the next pause waits out PAUSE_COOLDOWN.
+        vm.prank(guardian);
+        vm.expectRevert(GotonV4Hook.PauseCooldown.selector);
+        hook.pause();
+        vm.warp(hook.nextPauseAt());
         vm.prank(guardian);
         hook.pause();
         hook.unpause(); // the deployer

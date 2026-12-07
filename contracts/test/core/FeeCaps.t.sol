@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
 import {LaunchpadV2FactoryArc} from "../../src/chains/arc/LaunchpadV2FactoryArc.sol";
+import {GotonInPoolV4Factory} from "../../src/core/GotonInPoolV4Factory.sol";
 import {GotonV4Graduator} from "../../src/core/GotonV4Graduator.sol";
 import {GotonV4Hook} from "../../src/core/GotonV4Hook.sol";
 import {GotonFeeSplitter, GotonFeeSplitterDeployer} from "../../src/core/GotonFeeSplitter.sol";
@@ -25,7 +26,7 @@ contract FeeCapsTest is Test {
         factory.setLaunchFee(10 ether);
         assertEq(factory.launchFee(), 10 ether);
 
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidFee.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidFee.selector);
         factory.setLaunchFee(10 ether + 1);
     }
 
@@ -34,13 +35,13 @@ contract FeeCapsTest is Test {
             new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT);
         int24 initialTick = factory.initialTick();
         int24 bondTick = factory.bondTick();
-        uint256 minPrebuy = factory.minPrebuyUsdc6();
+        uint256 minPrebuy = factory.minPrebuy();
         uint16 maxDevBuy = factory.maxDevBuyBps();
 
         factory.setLaunchParams(initialTick, bondTick, minPrebuy, maxDevBuy, 2_000);
         assertEq(factory.protocolFeeBps(), 2_000);
 
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidParams.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidParams.selector);
         factory.setLaunchParams(initialTick, bondTick, minPrebuy, maxDevBuy, 3_001);
     }
 
@@ -49,13 +50,13 @@ contract FeeCapsTest is Test {
             new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT);
         int24 initialTick = factory.initialTick();
         int24 bondTick = factory.bondTick();
-        uint256 minPrebuy = factory.minPrebuyUsdc6();
+        uint256 minPrebuy = factory.minPrebuy();
         uint16 protocolFee = factory.protocolFeeBps();
 
         factory.setLaunchParams(initialTick, bondTick, minPrebuy, 1_000, protocolFee);
         assertEq(factory.maxDevBuyBps(), 1_000);
 
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidParams.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidParams.selector);
         factory.setLaunchParams(initialTick, bondTick, minPrebuy, 1_001, protocolFee);
     }
 

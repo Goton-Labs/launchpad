@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
 import {LaunchpadV2FactoryArc} from "../../src/chains/arc/LaunchpadV2FactoryArc.sol";
+import {GotonInPoolV4Factory} from "../../src/core/GotonInPoolV4Factory.sol";
 import {GotonV4Hook} from "../../src/core/GotonV4Hook.sol";
 import {GotonFeeSplitter, GotonFeeSplitterDeployer} from "../../src/core/GotonFeeSplitter.sol";
 import {GotonV4Router} from "../../src/core/GotonV4Router.sol";
@@ -102,13 +103,13 @@ contract ArcV4LaunchForkTest is Test {
     // Helpers
     // ---------------------------------------------------------------------------
 
-    function _meta() internal pure returns (LaunchpadV2FactoryArc.TokenMetadata memory) {
-        return LaunchpadV2FactoryArc.TokenMetadata("Proto Arc", "PARC", "ipfs://logo", "desc", "", "", "");
+    function _meta() internal pure returns (GotonInPoolV4Factory.TokenMetadata memory) {
+        return GotonInPoolV4Factory.TokenMetadata("Proto Arc", "PARC", "ipfs://logo", "desc", "", "", "");
     }
 
     /// @dev IDEA-like split: 1%/1% tax, remainder 80% holders / 10% burn / 10% liquidity.
-    function _tax() internal pure returns (LaunchpadV2FactoryArc.TaxConfig memory) {
-        return LaunchpadV2FactoryArc.TaxConfig(100, 100, 8_000, 1_000, 0, 1_000);
+    function _tax() internal pure returns (GotonInPoolV4Factory.TaxConfig memory) {
+        return GotonInPoolV4Factory.TaxConfig(100, 100, 8_000, 1_000, 0, 1_000);
     }
 
     function _launch(address who, uint256 prebuyWei) internal returns (address token, bytes32 poolId) {
@@ -256,37 +257,37 @@ contract ArcV4LaunchForkTest is Test {
 
     function test_RevertWhen_PrebuyBelowMinimum() public {
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidPrebuy.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidPrebuy.selector);
         factory.launchToken{value: 4.49 ether}(_meta(), _tax(), 0);
     }
 
     function test_RevertWhen_PrebuyNotWholeUsdcUnit() public {
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidPrebuy.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidPrebuy.selector);
         factory.launchToken{value: 4.5 ether + 1}(_meta(), _tax(), 0);
     }
 
     function test_RevertWhen_DevBuyAboveFivePercent() public {
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.DevBuyTooLarge.selector);
+        vm.expectRevert(GotonInPoolV4Factory.DevBuyTooLarge.selector);
         factory.launchToken{value: 1_000 ether}(_meta(), _tax(), 0);
     }
 
     function test_RevertWhen_TaxInvalid() public {
-        LaunchpadV2FactoryArc.TaxConfig memory tax = _tax();
+        GotonInPoolV4Factory.TaxConfig memory tax = _tax();
         tax.buyTaxBps = 1_001;
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidTax.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidTax.selector);
         factory.launchToken{value: 4.5 ether}(_meta(), tax, 0);
 
-        tax = LaunchpadV2FactoryArc.TaxConfig(0, 0, 10_000, 0, 0, 0);
+        tax = GotonInPoolV4Factory.TaxConfig(0, 0, 10_000, 0, 0, 0);
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidTax.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidTax.selector);
         factory.launchToken{value: 4.5 ether}(_meta(), tax, 0);
 
-        tax = LaunchpadV2FactoryArc.TaxConfig(100, 100, 5_000, 0, 0, 0);
+        tax = GotonInPoolV4Factory.TaxConfig(100, 100, 5_000, 0, 0, 0);
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidTax.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidTax.selector);
         factory.launchToken{value: 4.5 ether}(_meta(), tax, 0);
     }
 
@@ -337,7 +338,7 @@ contract ArcV4LaunchForkTest is Test {
         // 1% tax; after the protocol cut: holders 60%, burn 20%, creator 20%.
         vm.prank(creator);
         (address token,) = factory.launchToken{value: 4.5 ether}(
-            _meta(), LaunchpadV2FactoryArc.TaxConfig(100, 100, 6_000, 2_000, 2_000, 0), 0
+            _meta(), GotonInPoolV4Factory.TaxConfig(100, 100, 6_000, 2_000, 2_000, 0), 0
         );
         _flush(token);
         GotonFeeSplitter splitter = GotonFeeSplitter(_splitter(token));
@@ -507,7 +508,7 @@ contract ArcV4LaunchForkTest is Test {
     }
 
     function test_CreatorSharePulledByCreator() public {
-        LaunchpadV2FactoryArc.TaxConfig memory tax = LaunchpadV2FactoryArc.TaxConfig(500, 500, 0, 0, 10_000, 0);
+        GotonInPoolV4Factory.TaxConfig memory tax = GotonInPoolV4Factory.TaxConfig(500, 500, 0, 0, 10_000, 0);
         vm.prank(creator);
         (address token,) = factory.launchToken{value: 4.5 ether}(_meta(), tax, 0);
         GotonFeeSplitter splitter = GotonFeeSplitter(_splitter(token));
@@ -536,7 +537,7 @@ contract ArcV4LaunchForkTest is Test {
         creator = _creatorWithOrder(true);
         vm.prank(creator);
         (token,) = factory.launchToken{value: 4.5 ether}(
-            _meta(), LaunchpadV2FactoryArc.TaxConfig(500, 500, 0, 5_000, 5_000, 0), 0
+            _meta(), GotonInPoolV4Factory.TaxConfig(500, 500, 0, 5_000, 5_000, 0), 0
         );
         _flush(token);
         key = factory.poolKeyOf(token);

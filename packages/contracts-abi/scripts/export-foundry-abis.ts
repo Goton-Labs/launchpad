@@ -41,10 +41,11 @@ const CONTRACTS_TO_EXPORT: ContractExportConfig[] = [
     exportVarName: 'launchpadV2FactoryAbi',
   },
   {
-    sourceFile: 'LaunchpadV2FactoryArc.sol',
-    contractName: 'LaunchpadV2FactoryArc',
-    outputName: 'launchpad-v2-factory-arc.abi.ts',
-    exportVarName: 'launchpadV2FactoryArcAbi',
+    // Shared by every in-pool v4 chain factory (Arc, Elysium): they only add constructor defaults.
+    sourceFile: 'GotonInPoolV4Factory.sol',
+    contractName: 'GotonInPoolV4Factory',
+    outputName: 'goton-in-pool-v4-factory.abi.ts',
+    exportVarName: 'gotonInPoolV4FactoryAbi',
   },
   {
     sourceFile: 'HolderFeeDistributor.sol',

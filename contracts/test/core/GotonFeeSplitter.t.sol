@@ -165,6 +165,25 @@ contract GotonFeeSplitterTest is Test {
         assertEq(creator.balance, 0);
     }
 
+    function test_CreatorClaimedAddsUpEveryPayout() public {
+        assertEq(splitter.creatorClaimed(), 0);
+        _distribute(10 ether);
+        vm.prank(creator);
+        splitter.claimCreatorFees();
+        assertEq(splitter.creatorClaimed(), 2.1 ether);
+
+        vm.prank(creator);
+        splitter.claimCreatorFees();
+        assertEq(splitter.creatorClaimed(), 2.1 ether, "an empty claim adds nothing");
+
+        _distribute(10 ether);
+        vm.prank(creator);
+        splitter.claimCreatorFees();
+        assertEq(splitter.creatorClaimed(), 4.2 ether);
+        assertEq(splitter.creatorAccrued(), 0);
+        assertEq(creator.balance, 4.2 ether);
+    }
+
     function test_CancelOnlyRemovesPendingRedirect() public {
         vm.prank(creator);
         vm.expectRevert(GotonFeeSplitter.NoPendingRecipient.selector);

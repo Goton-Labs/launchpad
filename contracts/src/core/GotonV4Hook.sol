@@ -23,7 +23,8 @@ interface IFeeSplitter {
  *           pays them to the token's GotonFeeSplitter. Swaps never move tokens out of the
  *           PoolManager mid-swap, so they work for any quote currency.
  *         - Can be paused by the deployer or a guardian for at most PAUSE_MAX; swaps revert while
- *           paused, and the pause lapses on its own so funds can never be frozen indefinitely.
+ *           paused, and the pause lapses on its own. A new pause can start only PAUSE_COOLDOWN after
+ *           the previous one would have ended, so pauses cannot be chained to freeze funds.
  *         - Tracks in-pool graduation: `bonded` flips to false once price crosses `bondTick`.
  *         - Keeps a tick accumulator per pool plus a ring of snapshots (at most one per
  *           SNAPSHOT_SPACING), so `consultTick` returns the TWAP over the last ORACLE_PERIOD (up to
@@ -91,6 +92,8 @@ contract GotonV4Hook is IUnlockCallback {
     /// @dev 64 snapshots at least SNAPSHOT_SPACING apart reach back over 64 minutes.
     uint256 private constant SNAPSHOTS = 64;
     uint256 public constant PAUSE_MAX = 3 days;
+    /// @notice Minimum gap between the scheduled end of one pause and the start of the next.
+    uint256 public constant PAUSE_COOLDOWN = 3 days;
 
     mapping(bytes32 => PoolConfig) public pools;
     mapping(bytes32 => Oracle) public oracles;
@@ -101,6 +104,8 @@ contract GotonV4Hook is IUnlockCallback {
     address public guardian;
     /// @notice Swaps revert until this time (0: not paused).
     uint256 public pausedUntil;
+    /// @notice Earliest time a new pause may start (an early unpause does not move it).
+    uint256 public nextPauseAt;
     bool private _flushing;
 
     event FactorySet(address indexed factory);
@@ -122,6 +127,7 @@ contract GotonV4Hook is IUnlockCallback {
     error FactoryAlreadySet();
     error OracleNotReady();
     error Paused();
+    error PauseCooldown();
 
     modifier onlyPoolManager() {
         if (msg.sender != address(poolManager)) revert Unauthorized();
@@ -150,10 +156,13 @@ contract GotonV4Hook is IUnlockCallback {
         emit GuardianSet(newGuardian);
     }
 
-    /// @notice Stops every Goton pool's swaps for PAUSE_MAX at most (incident response).
+    /// @notice Stops every Goton pool's swaps for PAUSE_MAX at most (incident response). Reverts
+    ///         until PAUSE_COOLDOWN has passed since the previous pause's scheduled end.
     function pause() external {
         if (msg.sender != deployer && msg.sender != guardian) revert Unauthorized();
+        if (block.timestamp < nextPauseAt) revert PauseCooldown();
         pausedUntil = block.timestamp + PAUSE_MAX;
+        nextPauseAt = pausedUntil + PAUSE_COOLDOWN;
         emit SwapsPaused(pausedUntil);
     }
 

@@ -49,6 +49,19 @@ export const gotonV4HookAbi = [
   },
   {
     type: 'function',
+    name: 'PAUSE_COOLDOWN',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'PAUSE_MAX',
     inputs: [],
     outputs: [
@@ -445,6 +458,19 @@ export const gotonV4HookAbi = [
         name: '',
         type: 'address',
         internalType: 'address',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'nextPauseAt',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
       },
     ],
     stateMutability: 'view',
@@ -907,6 +933,11 @@ export const gotonV4HookAbi = [
   {
     type: 'error',
     name: 'OracleNotReady',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'PauseCooldown',
     inputs: [],
   },
   {

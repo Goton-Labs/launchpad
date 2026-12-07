@@ -12,7 +12,8 @@ import {IPoolManagerV4} from "../src/interfaces/external/IUniswapV4Core.sol";
  *
  *         ROUTER and HOOK are required, and so is CURVE_FACTORY on Robinhood Chain: defaults would
  *         silently wire a new release to the previous stack. The quote asset and its native scale
- *         follow the chain (native ETH on Robinhood Chain, 6-decimal USDC on Arc) unless overridden.
+ *         follow the chain (native ETH on Robinhood Chain, 6-decimal USDC on Arc, native HYPE on
+ *         Elysium) unless overridden. Arc and Elysium have no bonding curves, so no CURVE_FACTORY.
  *
  * Env: ROUTER, HOOK, CURVE_FACTORY (Robinhood Chain only); optional POOL_MANAGER, QUOTE_ASSET,
  *      NATIVE_SCALE
@@ -24,17 +25,23 @@ import {IPoolManagerV4} from "../src/interfaces/external/IUniswapV4Core.sol";
 contract DeployLimitOrders is Script {
     uint256 private constant ROBINHOOD = 4663;
     uint256 private constant ARC = 5042;
+    uint256 private constant ELYSIUM = 99_901;
     address private constant ARC_USDC = 0x3600000000000000000000000000000000000000;
+    address private constant ELYSIUM_POOL_MANAGER = 0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1;
 
     function run() external returns (GotonLimitOrders lo) {
         address router = vm.envAddress("ROUTER");
         address hook = vm.envAddress("HOOK");
-        // Arc has no bonding curves, so no curve factory.
-        address curveFactory = block.chainid == ARC ? address(0) : vm.envAddress("CURVE_FACTORY");
-        address poolManager = vm.envOr("POOL_MANAGER", address(0x8366a39CC670B4001A1121B8F6A443A643e40951));
+        // Arc and Elysium have no bonding curves, so no curve factory.
+        bool inPool = block.chainid == ARC || block.chainid == ELYSIUM;
+        address curveFactory = inPool ? address(0) : vm.envAddress("CURVE_FACTORY");
+        address poolManager = vm.envOr(
+            "POOL_MANAGER",
+            block.chainid == ELYSIUM ? ELYSIUM_POOL_MANAGER : address(0x8366a39CC670B4001A1121B8F6A443A643e40951)
+        );
         address quoteAsset = vm.envOr("QUOTE_ASSET", block.chainid == ARC ? ARC_USDC : address(0));
         uint256 nativeScale = vm.envOr("NATIVE_SCALE", block.chainid == ARC ? uint256(1e12) : uint256(1));
-        if (block.chainid != ROBINHOOD && block.chainid != ARC && !vm.envOr("ALLOW_OTHER_CHAIN", false)) {
+        if (block.chainid != ROBINHOOD && !inPool && !vm.envOr("ALLOW_OTHER_CHAIN", false)) {
             revert("Unknown chain: set QUOTE_ASSET and NATIVE_SCALE, then ALLOW_OTHER_CHAIN=true");
         }
 

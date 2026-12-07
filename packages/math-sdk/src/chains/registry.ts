@@ -1,5 +1,6 @@
 import { ROBINHOOD_MATH_CONFIG } from './robinhood';
 import { ARC_MATH_CONFIG } from './arc';
+import { ELYSIUM_MATH_CONFIG } from './elysium';
 import type { ChainMathConfig, LaunchModel } from './types';
 
 /**
@@ -11,6 +12,9 @@ export const CHAIN_MATH_CONFIGS: readonly ChainMathConfig[] = [
   ARC_MATH_CONFIG,
   // Arc testnet: Arc's launch model and parameters.
   { ...ARC_MATH_CONFIG, chainId: 5042002 },
+  ELYSIUM_MATH_CONFIG,
+  // Elysium testnet: Elysium's launch model and parameters.
+  { ...ELYSIUM_MATH_CONFIG, chainId: 99801 },
 ];
 
 export function getChainMathConfig(chainId: number): ChainMathConfig | undefined {

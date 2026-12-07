@@ -47,8 +47,9 @@ contract DeployRobinhoodV2 is Script {
 
         // Mainnet admin goes to a Safe multisig; fees default to it too.
         address ownerSafe = vm.envOr("OWNER_SAFE", address(0));
-        if (ownerSafe == address(0) && block.chainid == 4663 && !vm.envOr("ALLOW_EOA_OWNER", false)) {
-            revert("Set OWNER_SAFE (Safe multisig) for mainnet, or ALLOW_EOA_OWNER=true");
+        // A Safe is a contract: an EOA passed as OWNER_SAFE would defeat the check.
+        if (ownerSafe.code.length == 0 && block.chainid == 4663 && !vm.envOr("ALLOW_EOA_OWNER", false)) {
+            revert("Set OWNER_SAFE to a Safe multisig contract for mainnet, or ALLOW_EOA_OWNER=true");
         }
         // No hardcoded fallback: a forgotten env var must stop the deploy, not route fees to an old wallet.
         address payable feeRecipient = payable(vm.envOr("PROTOCOL_FEE_RECIPIENT", ownerSafe));

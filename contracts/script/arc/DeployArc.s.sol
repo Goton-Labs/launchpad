@@ -61,8 +61,9 @@ contract DeployArc is Script {
 
         // Mainnet admin goes to a Safe multisig; fees default to it too.
         address ownerSafe = vm.envOr("OWNER_SAFE", address(0));
-        if (ownerSafe == address(0) && block.chainid == 5042 && !vm.envOr("ALLOW_EOA_OWNER", false)) {
-            revert("Set OWNER_SAFE (Safe multisig) for mainnet, or ALLOW_EOA_OWNER=true");
+        // A Safe is a contract: an EOA passed as OWNER_SAFE would defeat the check.
+        if (ownerSafe.code.length == 0 && block.chainid == 5042 && !vm.envOr("ALLOW_EOA_OWNER", false)) {
+            revert("Set OWNER_SAFE to a Safe multisig contract for mainnet, or ALLOW_EOA_OWNER=true");
         }
         // No hardcoded fallback: a forgotten env var must stop the deploy, not route fees to an old wallet.
         address payable feeRecipient = payable(vm.envOr("PROTOCOL_FEE_RECIPIENT", ownerSafe));
@@ -96,7 +97,7 @@ contract DeployArc is Script {
         LaunchpadV2FactoryArc factory = LaunchpadV2FactoryArc(factoryAddress);
         console.log("Opening tick          :", uint256(int256(factory.initialTick())), "(~$2,480 FDV)");
         console.log("Bond tick             :", uint256(int256(factory.bondTick())), "(~$45,079 FDV)");
-        console.log("Min prebuy (USDC 6dp) :", factory.minPrebuyUsdc6());
+        console.log("Min prebuy (USDC 6dp) :", factory.minPrebuy());
         console.log("Protocol cut (bps)    :", factory.protocolFeeBps());
     }
 
@@ -138,6 +139,6 @@ contract DeployArc is Script {
     function _setProtocolFee(LaunchpadV2FactoryArc f) internal {
         uint16 protocolFeeBps = uint16(vm.envOr("ARC_PROTOCOL_FEE_BPS", uint256(2_000)));
         if (protocolFeeBps == f.protocolFeeBps()) return;
-        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuyUsdc6(), f.maxDevBuyBps(), protocolFeeBps);
+        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuy(), f.maxDevBuyBps(), protocolFeeBps);
     }
 }

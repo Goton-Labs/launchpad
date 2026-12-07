@@ -3,7 +3,7 @@ import {
   bondingCurveAbi,
   launchpadTokenAbi,
   launchpadV2FactoryAbi,
-  launchpadV2FactoryArcAbi,
+  gotonInPoolV4FactoryAbi,
   holderFeeDistributorAbi,
   buybackBurnerAbi,
   liquidityLockerAbi,
@@ -24,8 +24,8 @@ describe('Contracts ABI Package', () => {
     expect(Array.isArray(launchpadV2FactoryAbi)).toBe(true);
     expect(launchpadV2FactoryAbi.length).toBeGreaterThan(20);
 
-    expect(Array.isArray(launchpadV2FactoryArcAbi)).toBe(true);
-    expect(launchpadV2FactoryArcAbi.length).toBeGreaterThan(20);
+    expect(Array.isArray(gotonInPoolV4FactoryAbi)).toBe(true);
+    expect(gotonInPoolV4FactoryAbi.length).toBeGreaterThan(20);
 
     expect(Array.isArray(holderFeeDistributorAbi)).toBe(true);
     expect(holderFeeDistributorAbi.length).toBeGreaterThan(10);
@@ -41,7 +41,9 @@ describe('Contracts ABI Package', () => {
   });
 
   it('getFactoryV2Abi returns appropriate factory ABI by chain ID', () => {
-    expect(getFactoryV2Abi(5042)).toBe(launchpadV2FactoryArcAbi);
+    expect(getFactoryV2Abi(5042)).toBe(gotonInPoolV4FactoryAbi);
+    expect(getFactoryV2Abi(99901)).toBe(gotonInPoolV4FactoryAbi);
+    expect(getFactoryV2Abi(99801)).toBe(gotonInPoolV4FactoryAbi);
     expect(getFactoryV2Abi(4663)).toBe(launchpadV2FactoryAbi);
     expect(getFactoryV2Abi()).toBe(launchpadV2FactoryAbi);
   });

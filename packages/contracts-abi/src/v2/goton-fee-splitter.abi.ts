@@ -288,6 +288,19 @@ export const gotonFeeSplitterAbi = [
   },
   {
     type: 'function',
+    name: 'creatorClaimed',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'creatorRecipient',
     inputs: [],
     outputs: [

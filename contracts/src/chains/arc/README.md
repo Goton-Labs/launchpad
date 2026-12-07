@@ -32,8 +32,10 @@ tokens (liquidity `1575037795897358225`, identical to Argus pools on-chain).
 
 ## 3. Contracts
 
-- **`LaunchpadV2FactoryArc.sol`** (this folder) — launch portal and owner of every launch position;
-  `collectFees(token)` routes LP fees (USDC to the splitter, token side burned).
+- **`LaunchpadV2FactoryArc.sol`** (this folder) — Arc parameters only (USDC quote, 1e12 native
+  scale, Argus ticks and minimum prebuy). The launch logic, the locked launch positions and
+  `collectFees(token)` (USDC to the splitter, token side burned) live in
+  `../../core/GotonInPoolV4Factory.sol`, shared with Elysium.
 - Shared with other chains (`../../core/`):
   - **`GotonV4Hook.sol`** — singleton v4 hook (permission bits `0x20CC`): launcher-only pool
     initialization, fixed buy/sell tax in USDC, decaying anti-snipe tax, graduation tracking.

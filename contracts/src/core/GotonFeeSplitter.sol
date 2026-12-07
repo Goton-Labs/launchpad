@@ -85,6 +85,8 @@ contract GotonFeeSplitter {
     uint256 public totalStreamed;
 
     uint256 public creatorAccrued;
+    /// @notice Creator fees paid out so far, to whichever recipient was set at the time.
+    uint256 public creatorClaimed;
     /// @notice Protocol share awaiting `releaseProtocolFees` (paid to `treasury`).
     uint256 public protocolAccrued;
     /// @notice Liquidity share awaiting `releaseLiquidityFees` (paid to `liquidityVault`).
@@ -286,6 +288,7 @@ contract GotonFeeSplitter {
         amount = creatorAccrued;
         if (amount > 0) {
             creatorAccrued = 0;
+            creatorClaimed += amount;
             _send(creatorRecipient, amount);
             emit CreatorFeesClaimed(creatorRecipient, amount);
         }

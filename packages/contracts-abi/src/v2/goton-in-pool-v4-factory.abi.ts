@@ -1,46 +1,10 @@
 /**
- * Canonical ABI for LaunchpadV2FactoryArc
- * Auto-generated from Foundry compilation output: contracts/out/LaunchpadV2FactoryArc.sol/LaunchpadV2FactoryArc.json
+ * Canonical ABI for GotonInPoolV4Factory
+ * Auto-generated from Foundry compilation output: contracts/out/GotonInPoolV4Factory.sol/GotonInPoolV4Factory.json
  * Do not edit directly; run `bun run export-abis` in packages/contracts-abi.
  */
 
-export const launchpadV2FactoryArcAbi = [
-  {
-    type: 'constructor',
-    inputs: [
-      {
-        name: '_poolManager',
-        type: 'address',
-        internalType: 'contract IPoolManagerV4',
-      },
-      {
-        name: '_quoteAsset',
-        type: 'address',
-        internalType: 'address',
-      },
-      {
-        name: '_hook',
-        type: 'address',
-        internalType: 'contract GotonV4Hook',
-      },
-      {
-        name: '_splitterDeployer',
-        type: 'address',
-        internalType: 'contract GotonFeeSplitterDeployer',
-      },
-      {
-        name: '_feeRecipient',
-        type: 'address',
-        internalType: 'address payable',
-      },
-      {
-        name: '_vestingVault',
-        type: 'address',
-        internalType: 'contract IVestingVault',
-      },
-    ],
-    stateMutability: 'nonpayable',
-  },
+export const gotonInPoolV4FactoryAbi = [
   {
     type: 'function',
     name: 'FULL_RANGE_TICK',
@@ -63,19 +27,6 @@ export const launchpadV2FactoryArcAbi = [
         name: '',
         type: 'uint16',
         internalType: 'uint16',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    name: 'MAX_LAUNCH_FEE',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
       },
     ],
     stateMutability: 'view',
@@ -280,7 +231,7 @@ export const launchpadV2FactoryArcAbi = [
       {
         name: 'meta',
         type: 'tuple',
-        internalType: 'struct LaunchpadV2FactoryArc.TokenMetadata',
+        internalType: 'struct GotonInPoolV4Factory.TokenMetadata',
         components: [
           {
             name: 'name',
@@ -322,7 +273,7 @@ export const launchpadV2FactoryArcAbi = [
       {
         name: 'tax',
         type: 'tuple',
-        internalType: 'struct LaunchpadV2FactoryArc.TaxConfig',
+        internalType: 'struct GotonInPoolV4Factory.TaxConfig',
         components: [
           {
             name: 'buyTaxBps',
@@ -383,7 +334,7 @@ export const launchpadV2FactoryArcAbi = [
       {
         name: 'meta',
         type: 'tuple',
-        internalType: 'struct LaunchpadV2FactoryArc.TokenMetadata',
+        internalType: 'struct GotonInPoolV4Factory.TokenMetadata',
         components: [
           {
             name: 'name',
@@ -425,7 +376,7 @@ export const launchpadV2FactoryArcAbi = [
       {
         name: 'tax',
         type: 'tuple',
-        internalType: 'struct LaunchpadV2FactoryArc.TaxConfig',
+        internalType: 'struct GotonInPoolV4Factory.TaxConfig',
         components: [
           {
             name: 'buyTaxBps',
@@ -556,7 +507,33 @@ export const launchpadV2FactoryArcAbi = [
   },
   {
     type: 'function',
-    name: 'minPrebuyUsdc6',
+    name: 'maxLaunchFee',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'minPrebuy',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'nativeScale',
     inputs: [],
     outputs: [
       {
@@ -789,7 +766,7 @@ export const launchpadV2FactoryArcAbi = [
         internalType: 'int24',
       },
       {
-        name: '_minPrebuyUsdc6',
+        name: '_minPrebuy',
         type: 'uint256',
         internalType: 'uint256',
       },
@@ -944,7 +921,7 @@ export const launchpadV2FactoryArcAbi = [
         internalType: 'int24',
       },
       {
-        name: 'minPrebuyUsdc6',
+        name: 'minPrebuy',
         type: 'uint256',
         indexed: false,
         internalType: 'uint256',
@@ -1106,7 +1083,7 @@ export const launchpadV2FactoryArcAbi = [
         internalType: 'string',
       },
       {
-        name: 'prebuyUsdc6',
+        name: 'prebuy',
         type: 'uint256',
         indexed: false,
         internalType: 'uint256',

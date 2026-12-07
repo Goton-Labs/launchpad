@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {LaunchpadV2FactoryArc} from "../../src/chains/arc/LaunchpadV2FactoryArc.sol";
+import {GotonInPoolV4Factory} from "../../src/core/GotonInPoolV4Factory.sol";
 import {GotonV4Hook} from "../../src/core/GotonV4Hook.sol";
 import {GotonFeeSplitter, GotonFeeSplitterDeployer} from "../../src/core/GotonFeeSplitter.sol";
 import {LaunchpadToken} from "../../src/core/LaunchpadToken.sol";
@@ -120,13 +121,13 @@ contract ArcVestingLaunchTest is Test {
         vm.deal(creator, 1_000 ether);
     }
 
-    function _meta() internal pure returns (LaunchpadV2FactoryArc.TokenMetadata memory) {
-        return LaunchpadV2FactoryArc.TokenMetadata("Vest", "VEST", "", "", "", "", "");
+    function _meta() internal pure returns (GotonInPoolV4Factory.TokenMetadata memory) {
+        return GotonInPoolV4Factory.TokenMetadata("Vest", "VEST", "", "", "", "", "");
     }
 
     /// @dev Everything to holders, so the dividend tests read cleanly.
-    function _tax() internal pure returns (LaunchpadV2FactoryArc.TaxConfig memory) {
-        return LaunchpadV2FactoryArc.TaxConfig(100, 100, 10_000, 0, 0, 0);
+    function _tax() internal pure returns (GotonInPoolV4Factory.TaxConfig memory) {
+        return GotonInPoolV4Factory.TaxConfig(100, 100, 10_000, 0, 0, 0);
     }
 
     /// @dev On Arc the msg.value balance is the factory's USDC; the mock keeps them separate.
@@ -309,18 +310,18 @@ contract ArcVestingLaunchTest is Test {
     function test_LaunchGuardsStillApply() public {
         _fundPrebuy(PREBUY);
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.Slippage.selector);
+        vm.expectRevert(GotonInPoolV4Factory.Slippage.selector);
         factory.launchTokenWithVesting{value: PREBUY}(_meta(), _tax(), type(uint256).max, CLIFF, DURATION);
 
         // 5% of supply at the mock's rate is about 127 USDC, so a vested prebuy cannot dodge the cap.
         uint256 tooBig = 150 ether;
         _fundPrebuy(tooBig);
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.DevBuyTooLarge.selector);
+        vm.expectRevert(GotonInPoolV4Factory.DevBuyTooLarge.selector);
         factory.launchTokenWithVesting{value: tooBig}(_meta(), _tax(), 0, CLIFF, DURATION);
 
         vm.prank(creator);
-        vm.expectRevert(LaunchpadV2FactoryArc.InvalidPrebuy.selector);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidPrebuy.selector);
         factory.launchTokenWithVesting{value: 1 ether}(_meta(), _tax(), 0, CLIFF, DURATION);
     }
 
@@ -331,7 +332,7 @@ contract ArcVestingLaunchTest is Test {
 
     function test_ConstructorRejectsZeroVault() public {
         GotonFeeSplitterDeployer deployer = new GotonFeeSplitterDeployer();
-        vm.expectRevert(LaunchpadV2FactoryArc.ZeroAddress.selector);
+        vm.expectRevert(GotonInPoolV4Factory.ZeroAddress.selector);
         new LaunchpadV2FactoryArc(
             IPoolManagerV4(address(pm)),
             address(usdc),
