@@ -19,6 +19,8 @@ import {HookMiner} from "../lib/HookMiner.sol";
  *           1. GotonV4Hook at a mined CREATE2 address (permission bits 0x20CC)
  *           2. GotonFeeSplitterDeployer + GotonV4Graduator (default LP-fee split 30% protocol / 70% creator)
  *           3. LaunchpadV2Factory, wired as the graduator's launcher; graduator wired as the hook's launcher
+ *              (hook.setFactory, sent by the hook admin: the deployer, or with OWNER_SAFE the Safe after
+ *              the deploy; the script logs the call and graduation reverts until then)
  *           4. GotonV4Router for frontend swaps
  *           5. GotonV4Buyback, set as the graduator's buyback vault (TWAP-guarded buyback-and-burn)
  *           6. VestingVault (deployed before the factory, which then becomes its launcher) for creators
@@ -27,6 +29,12 @@ import {HookMiner} from "../lib/HookMiner.sol";
  * Usage:
  *   PRIVATE_KEY=<hex> forge script script/robinhood/DeployRobinhoodV2.s.sol \
  *     --rpc-url https://rpc.mainnet.chain.robinhood.com --broadcast
+ *
+ * Env vars:
+ *   OWNER_SAFE           - Safe multisig that takes ownership and is the hook admin, whose
+ *                          pause/guardian/setFactory rights are immutable (required on mainnet
+ *                          unless ALLOW_EOA_OWNER=true); also the default fee recipient
+ *   EMERGENCY_GUARDIAN   - optional incident-response guardian for the factory and the hook
  */
 contract DeployRobinhoodV2 is Script {
     function run()
@@ -57,7 +65,9 @@ contract DeployRobinhoodV2 is Script {
         IPoolManagerV4 poolManager =
             IPoolManagerV4(vm.envOr("POOL_MANAGER_V4", address(0x8366a39CC670B4001A1121B8F6A443A643e40951)));
 
-        (bytes32 hookSalt,) = HookMiner.mine(poolManager, deployer);
+        // The hook admin (pause, guardian, setFactory) is immutable, so on mainnet it is the Safe.
+        address hookAdmin = ownerSafe != address(0) ? ownerSafe : deployer;
+        (bytes32 hookSalt,) = HookMiner.mine(poolManager, hookAdmin);
 
         console.log("=== ROBINHOOD V2 + UNISWAP V4 GRADUATION DEPLOYMENT ===");
         console.log("Chain ID     :", block.chainid);
@@ -70,7 +80,7 @@ contract DeployRobinhoodV2 is Script {
             vm.startBroadcast();
         }
 
-        GotonV4Hook hook = new GotonV4Hook{salt: hookSalt}(poolManager, deployer);
+        GotonV4Hook hook = new GotonV4Hook{salt: hookSalt}(poolManager, hookAdmin);
         GotonV4Graduator graduator = new GotonV4Graduator(
             poolManager,
             hook,
@@ -82,12 +92,21 @@ contract DeployRobinhoodV2 is Script {
         LaunchpadV2Factory factory = new LaunchpadV2Factory(feeRecipient, graduator, vestingVault);
         vestingVault.setLauncher(address(factory), true);
         graduator.setLauncher(address(factory));
-        hook.setFactory(address(graduator));
+        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
+        if (hookAdmin == deployer) {
+            hook.setFactory(address(graduator));
+            if (guardian != address(0)) hook.setGuardian(guardian);
+        } else {
+            // Graduation reverts until the Safe wires the graduator: fail closed.
+            console.log("Safe must call hook.setFactory(graduator):", address(hook), address(graduator));
+            if (guardian != address(0)) {
+                console.log("Safe must call hook.setGuardian(guardian):", address(hook), guardian);
+            }
+        }
         GotonV4Router router = new GotonV4Router(poolManager, address(0), 0);
         GotonV4Buyback buyback = new GotonV4Buyback(poolManager, hook);
         graduator.setRecipients(feeRecipient, address(buyback), feeRecipient);
         // DR-01: optional incident-response guardian that can pause launches and curve buys.
-        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
         if (guardian != address(0)) factory.setGuardian(guardian);
         // Two-step: the Safe completes each handover with acceptOwnership().
         if (ownerSafe != address(0)) {

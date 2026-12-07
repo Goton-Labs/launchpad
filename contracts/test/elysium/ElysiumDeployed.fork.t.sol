@@ -20,10 +20,10 @@ import {V4Lib} from "../../src/libraries/v4/V4Lib.sol";
  */
 contract ElysiumDeployedForkTest is Test {
     IPoolManagerV4 constant PM = IPoolManagerV4(0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1);
-    LaunchpadV2FactoryElysium constant FACTORY = LaunchpadV2FactoryElysium(0x7BCCA0023A0CD3D4fb0631d2139FC82A5F950ef9);
-    GotonV4Hook constant HOOK = GotonV4Hook(0xc4aeD6C265b6D9Eb85d7DcEb58ACC3d173b320Cc);
-    GotonV4Router constant ROUTER = GotonV4Router(payable(0x8dDFe833111424123De48bC14F572368f8Ebc0C1));
-    address constant BUYBACK = 0x2a38e9c66549CeEf90a49Ff92Eb90f2f972c18Ca;
+    LaunchpadV2FactoryElysium constant FACTORY = LaunchpadV2FactoryElysium(0xf08b4B11568d4ca962e8C71A1B28d6051b405E51);
+    GotonV4Hook constant HOOK = GotonV4Hook(0x0bEEbD2FF17C13943cB33a0249F7ae357786e0Cc);
+    GotonV4Router constant ROUTER = GotonV4Router(payable(0xdB96B5d3AEcC96643D2b95BeC4ebce6ab6ca54ff));
+    address constant BUYBACK = 0x9b37b4B247036797A9f58b2cdC22dC9CeD0005e7;
     address constant DEAD = 0x000000000000000000000000000000000000dEaD;
 
     address creator = makeAddr("creator");

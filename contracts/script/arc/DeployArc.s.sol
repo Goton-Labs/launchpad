@@ -18,7 +18,8 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *              flags (0x20CC), mined in this script.
  *           2. GotonFeeSplitterDeployer + LaunchpadV2FactoryArc (Argus portal defaults: open tick 405400, bond tick 376400,
  *              4.50 USDC min prebuy, 5% max dev buy, 30% protocol cut, 0 launch fee).
- *           3. hook.setFactory(factory).
+ *           3. hook.setFactory(factory), sent by the hook admin: the deployer, or with OWNER_SAFE
+ *              the Safe after the deploy (the script logs the call; launches revert until then).
  *           4. GotonV4Router (frontend swaps; accepts native USDC msg.value for buys).
  *           5. GotonV4Buyback, set as the factory's buyback vault (TWAP-guarded buyback-and-burn).
  *           6. VestingVault (deployed before the factory, which then becomes its launcher) for creators
@@ -36,8 +37,10 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *   ARC_POOL_MANAGER_V4        - Uniswap v4 PoolManager
  *   ARC_USDC                   - USDC ERC-20 (6 decimals)
  *   ARC_PROTOCOL_FEE_BPS       - protocol cut of each tax payment (default 2000 = 20%, max 3000)
- *   OWNER_SAFE                 - Safe multisig that takes ownership (required on mainnet unless
- *                                ALLOW_EOA_OWNER=true); also the default fee recipient
+ *   OWNER_SAFE                 - Safe multisig that takes ownership and is the hook admin, whose
+ *                                pause/guardian/setFactory rights are immutable (required on mainnet
+ *                                unless ALLOW_EOA_OWNER=true); also the default fee recipient
+ *   EMERGENCY_GUARDIAN         - optional incident-response guardian for the factory and the hook
  */
 contract DeployArc is Script {
     function run() external returns (address factoryAddress, address hookAddress, address routerAddress) {
@@ -72,7 +75,9 @@ contract DeployArc is Script {
             IPoolManagerV4(vm.envOr("ARC_POOL_MANAGER_V4", address(0x8366a39CC670B4001A1121B8F6A443A643e40951)));
         address usdc = vm.envOr("ARC_USDC", address(0x3600000000000000000000000000000000000000));
 
-        (bytes32 hookSalt,) = HookMiner.mine(poolManager, deployer);
+        // The hook admin (pause, guardian, setFactory) is immutable, so on mainnet it is the Safe.
+        address hookAdmin = ownerSafe != address(0) ? ownerSafe : deployer;
+        (bytes32 hookSalt,) = HookMiner.mine(poolManager, hookAdmin);
 
         console.log("=== ARC NETWORK GOTON V4 DEPLOYER ===");
         console.log("Chain ID          :", block.chainid);
@@ -86,7 +91,8 @@ contract DeployArc is Script {
             vm.startBroadcast();
         }
 
-        (factoryAddress, hookAddress, routerAddress) = _deploy(poolManager, usdc, feeRecipient, deployer, hookSalt);
+        (factoryAddress, hookAddress, routerAddress) =
+            _deploy(poolManager, usdc, feeRecipient, deployer, hookAdmin, hookSalt);
 
         vm.stopBroadcast();
 
@@ -106,9 +112,10 @@ contract DeployArc is Script {
         address usdc,
         address payable feeRecipient,
         address deployer,
+        address hookAdmin,
         bytes32 hookSalt
     ) internal returns (address factory, address hook, address router) {
-        GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, deployer);
+        GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, hookAdmin);
         VestingVault vestingVault = new VestingVault(deployer);
         factory = address(
             new LaunchpadV2FactoryArc(
@@ -117,13 +124,20 @@ contract DeployArc is Script {
         );
         vestingVault.setLauncher(factory, true);
         console.log("VestingVault          :", address(vestingVault));
-        gotonHook.setFactory(factory);
         hook = address(gotonHook);
+        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
+        if (hookAdmin == deployer) {
+            gotonHook.setFactory(factory);
+            if (guardian != address(0)) gotonHook.setGuardian(guardian);
+        } else {
+            // Launches revert until the Safe wires the factory: fail closed.
+            console.log("Safe must call hook.setFactory(factory)  :", hook, factory);
+            if (guardian != address(0)) console.log("Safe must call hook.setGuardian(guardian):", hook, guardian);
+        }
         router = address(new GotonV4Router(poolManager, usdc, 1e12));
         GotonV4Buyback buyback = new GotonV4Buyback(poolManager, gotonHook);
         LaunchpadV2FactoryArc(factory).setRecipients(feeRecipient, address(buyback), feeRecipient);
         // DR-01: optional incident-response guardian that can pause launches (unpause stays owner-only).
-        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
         if (guardian != address(0)) LaunchpadV2FactoryArc(factory).setGuardian(guardian);
         _setProtocolFee(LaunchpadV2FactoryArc(factory));
         // Two-step: the Safe completes each handover with acceptOwnership().
