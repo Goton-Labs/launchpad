@@ -1,6 +1,8 @@
 # Goton Launchpad
 
-Goton is a fair token launchpad on Robinhood Chain and Arc Network. Every token has a fixed supply
+[![goton on HEY Research Lab](https://heyresearch.xyz/api/badge/goton)](https://heyresearch.xyz/project/goton?utm_source=badge&utm_medium=readme)
+
+Goton is a fair token launchpad on Robinhood Chain, Arc Network and Elysium. Every token has a fixed supply
 of 1,000,000,000, its liquidity is locked for good, and trading fees are split on-chain between
 the creator, holders, buyback and burn, and the protocol.
 
@@ -17,6 +19,23 @@ can read, test and verify the code that runs on-chain.
 | --------------- | -------- | --------------- | ------------------------------------------------------------ |
 | Robinhood Chain | 4663     | ETH             | Bonding curve, then graduation into a locked Uniswap v4 pool |
 | Arc Network     | 5042     | USDC            | Full supply in a locked Uniswap v4 pool from the first block |
+| Elysium         | 99901    | HYPE            | Full supply in a locked Uniswap v4 pool from the first block |
+
+## Official $GOTON
+
+Any other token named goton is not ours.
+
+| Network         | Address                                      |
+| --------------- | -------------------------------------------- |
+| Robinhood Chain | `0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9` |
+| Arc Network     | `0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86` |
+| Elysium         | `0xE3060d51F616C1A4042D33ae57698333c3a17772` |
+
+## Elsewhere
+
+- HEY Research Lab: https://heyresearch.xyz/project/goton
+- HoodL2 (Robinhood Chain directory): https://hood.link/goton
+- GeckoTerminal pools: https://www.geckoterminal.com/arc/pools and https://www.geckoterminal.com/elysium/pools
 
 ## What the contracts guarantee
 
@@ -38,7 +57,7 @@ can read, test and verify the code that runs on-chain.
 contracts/
   src/core/        Chain-agnostic contracts: v4 hook, router, graduator, buyback, fee splitter,
                    limit orders, vesting, token and bonding curve
-  src/chains/      Per-chain factories (robinhood, arc)
+  src/chains/      Per-chain factories (robinhood, arc, elysium)
   src/libraries/   Curve, fee and anti-snipe math
   src/interfaces/  Contract interfaces
   src/legacy/      Superseded contracts, kept because earlier tokens are still live
