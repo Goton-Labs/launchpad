@@ -402,11 +402,13 @@ contract LaunchpadV2Factory is EmergencyPause {
      * @notice Emergency withdrawal from a graduated bonding curve after the
      *         migration deadline has passed. Only callable by owner.
      * @dev F-11 fix: also marks graduated = true to reflect the curve has exited.
+     *      GT-08: the funds always go to the immutable protocolFeeRecipient (the treasury), so no
+     *      owner transaction can send a curve's ETH and tokens to an address of its choosing.
      */
-    function emergencyWithdrawFromCurve(address curve, address payable recipient) external onlyOwner {
+    function emergencyWithdrawFromCurve(address curve) external onlyOwner {
         address token = curveToToken[curve];
         if (token != address(0)) LaunchpadToken(token).clearLiquidityPool();
-        BondingCurve(payable(curve)).emergencyWithdraw(recipient);
+        BondingCurve(payable(curve)).emergencyWithdraw(protocolFeeRecipient);
         if (token != address(0)) {
             launches[token].graduated = true;
         }

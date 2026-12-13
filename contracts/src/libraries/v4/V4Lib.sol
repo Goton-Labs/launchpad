@@ -30,6 +30,14 @@ library V4Lib {
         return x < 0 ? uint256(-x) : uint256(x);
     }
 
+    error Int128Overflow();
+
+    /// @dev Checked narrowing: an explicit int128(int256(x)) cast truncates silently.
+    function toInt128(uint256 x) internal pure returns (int128) {
+        if (x > uint256(uint128(type(int128).max))) revert Int128Overflow();
+        return int128(int256(x));
+    }
+
     /// @notice Reads sqrtPriceX96 and tick from PoolManager storage (equivalent to StateLibrary.getSlot0).
     function getSlot0(IPoolManagerV4 manager, bytes32 poolId) internal view returns (uint160 sqrtPriceX96, int24 tick) {
         bytes32 data = manager.extsload(keccak256(abi.encodePacked(poolId, POOLS_SLOT)));

@@ -201,7 +201,7 @@ contract RobinhoodV4GraduationForkTest is Test {
         assertTrue(graduated);
 
         vm.expectRevert(BondingCurve.MigrationAlreadyExecuted.selector);
-        factory.emergencyWithdrawFromCurve(address(curve), treasury); // owner cannot touch migrated funds
+        factory.emergencyWithdrawFromCurve(address(curve)); // owner cannot touch migrated funds
     }
 
     function test_PoolInitializationCannotBeFrontRun() public {

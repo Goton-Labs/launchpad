@@ -243,14 +243,14 @@ contract GotonV4Hook is IUnlockCallback {
             uint256 tax = (V4Lib.abs(params.amountSpecified) * _taxBps(cfg, id, isBuy, sender)) / BPS;
             if (tax > 0) {
                 _collect(cfg, id, isBuy, tax);
-                return (this.beforeSwap.selector, V4Lib.toBeforeSwapDelta(int128(int256(tax))), 0);
+                return (this.beforeSwap.selector, V4Lib.toBeforeSwapDelta(V4Lib.toInt128(tax)), 0);
             }
         }
         return (this.beforeSwap.selector, 0, 0);
     }
 
     /// @dev Taxes the quote leg when it is the unspecified side (exact-in sell, exact-out buy), then checks graduation.
-    // slither-disable-next-line reentrancy-no-eth,unused-return (guarded by nonReentrant / onlyPoolManager / trusted caller; unused tuple fields)
+    // slither-disable-next-line reentrancy-no-eth,unused-return (onlyPoolManager: only the PoolManager calls it, mid-swap; unused tuple fields)
     function afterSwap(address sender, PoolKey calldata key, SwapParams calldata params, int256 delta, bytes calldata)
         external
         onlyPoolManager
@@ -265,7 +265,7 @@ contract GotonV4Hook is IUnlockCallback {
             uint256 tax = (V4Lib.abs(quoteDelta) * _taxBps(cfg, id, isBuy, sender)) / BPS;
             if (tax > 0) {
                 _collect(cfg, id, isBuy, tax);
-                hookDelta = int128(int256(tax));
+                hookDelta = V4Lib.toInt128(tax);
             }
         }
 

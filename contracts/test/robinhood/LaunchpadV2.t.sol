@@ -255,7 +255,7 @@ contract LaunchpadV2Test is Test {
         // Non-owner cannot call emergencyWithdrawFromCurve
         vm.prank(nonOwner);
         vm.expectRevert(LaunchpadV2Factory.Unauthorized.selector);
-        factory.emergencyWithdrawFromCurve(address(0x1), payable(nonOwner));
+        factory.emergencyWithdrawFromCurve(address(0x1));
 
         // Anyone calling acceptOwnership without pending owner reverts
         vm.prank(nonOwner);
@@ -418,7 +418,7 @@ contract LaunchpadV2Test is Test {
             factory.launchTokenV2{value: 0.0005 ether + 0.1 ether}("A", "A", "", "", "", "", "", 0);
         vm.warp(block.timestamp + 400 days);
         vm.expectRevert(BondingCurve.NotGraduated.selector);
-        factory.emergencyWithdrawFromCurve(curveAddress, payable(address(this)));
+        factory.emergencyWithdrawFromCurve(curveAddress);
     }
 
     /// @dev The emergency path detaches the curve too, so the creator's buy tax cannot skim it.
@@ -438,11 +438,12 @@ contract LaunchpadV2Test is Test {
         uint256 curveTokens = token.balanceOf(curveAddress);
 
         vm.warp(block.timestamp + 180 days);
-        address payable recovery = payable(address(0x2EC0));
-        factory.emergencyWithdrawFromCurve(curveAddress, recovery);
+        address recovery = factory.protocolFeeRecipient();
+        uint256 recoveryBefore = token.balanceOf(recovery);
+        factory.emergencyWithdrawFromCurve(curveAddress);
 
         assertEq(token.balanceOf(taxWallet), taxBefore, "no tax on emergency withdrawal");
-        assertEq(token.balanceOf(recovery), curveTokens, "every curve token recovered");
+        assertEq(token.balanceOf(recovery) - recoveryBefore, curveTokens, "every curve token to the treasury");
     }
 
     /// @dev The creator tax lands in the launch transaction, so no early buyer can lock it out

@@ -8,8 +8,9 @@ pragma solidity ^0.8.24;
  *   - The owner or a dedicated guardian (e.g. an incident-response multisig) can pause instantly;
  *     only the owner can unpause.
  *   - Pausing stops *new money entering*: launches and bonding-curve buys.
- *   - Exits are deliberately never pausable — curve sells, pool swaps and fee claims stay open — so
- *     the pause can contain an exploit without ever trapping user funds.
+ *   - Exits are deliberately never pausable here — curve sells, pool swaps and fee claims stay open —
+ *     so this pause can contain an exploit without ever trapping user funds. (GotonV4Hook has its
+ *     own, separate pause, which does stop pool swaps for at most PAUSE_MAX; see KEY-CUSTODY.md.)
  */
 abstract contract EmergencyPause {
     address public guardian;
