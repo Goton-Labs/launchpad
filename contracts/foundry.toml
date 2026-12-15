@@ -8,6 +8,14 @@ optimizer_runs = 200
 via_ir = true
 evm_version = "cancun"
 
+# GT-06: every invariant suite runs at least 256 sequences of 500 calls. A reverting call is
+# discarded, not a failure: handlers probe paths that must revert (unauthorized callbacks,
+# double graduation) and record a breach in a ghost flag instead.
+[invariant]
+runs = 256
+depth = 500
+fail_on_revert = false
+
 [etherscan]
 # Robinhood Chain (chain ID 4663) — RobinScan native Etherscan-compatible API
 robinhood = { key = "${ROBINSCAN_API_KEY}", url = "https://api.etherscan.io/v2/api?chainid=4663", chain = 4663 }

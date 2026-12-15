@@ -121,7 +121,7 @@ contract GotonLimitOrdersInvariantTest is Test {
     }
 
     /// Every open order can always be returned in full: escrow covers all open deposits.
-    /// forge-config: default.invariant.runs = 64
+    /// forge-config: default.invariant.runs = 256
     /// forge-config: default.invariant.depth = 60
     function invariant_EscrowCoversEveryOpenOrder() public view {
         uint256 nativeOwed;
@@ -137,7 +137,7 @@ contract GotonLimitOrdersInvariantTest is Test {
     }
 
     /// The escrow never keeps value of closed orders (no stuck refunds or leftovers).
-    /// forge-config: default.invariant.runs = 64
+    /// forge-config: default.invariant.runs = 256
     /// forge-config: default.invariant.depth = 60
     function invariant_NothingStuckAfterClosing() public view {
         uint256 nativeOwed;
