@@ -2,7 +2,7 @@
 
 [![goton on HEY Research Lab](https://heyresearch.xyz/api/badge/goton)](https://heyresearch.xyz/project/goton?utm_source=badge&utm_medium=readme)
 
-Goton is a fair token launchpad on Robinhood Chain, Arc Network and Elysium. Every token has a fixed supply
+Goton is a fair token launchpad on Robinhood Chain, Arc Network, Elysium and Ink. Every token has a fixed supply
 of 1,000,000,000, its liquidity is locked for good, and trading fees are split on-chain between
 the creator, holders, buyback and burn, and the protocol.
 
