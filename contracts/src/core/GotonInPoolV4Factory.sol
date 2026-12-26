@@ -29,7 +29,8 @@ interface IERC20Transfer {
  *   1. The token is deployed and 100% of supply is added as single-sided liquidity to a
  *      quote/token v4 pool over [-887200, initialTick] (mirrored when the token sorts first).
  *      The position is owned by this factory, which has no way to remove it (locked forever).
- *   2. The creator's mandatory prebuy (>= minPrebuy, <= maxDevBuyBps of supply) is swapped atomically.
+ *   2. The creator's prebuy (>= minPrebuy, <= maxDevBuyBps of supply) is swapped atomically. A chain
+ *      that charges a launch fee instead sets minPrebuy = 0, and a launch may then skip the prebuy.
  *   3. Trading continues in the same pool forever; GotonV4Hook charges the token's fixed
  *      buy/sell tax in the quote currency and flags graduation when price crosses `bondTick`.
  *
@@ -401,6 +402,9 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
             ""
         );
         _settle(token, V4Lib.abs(quoteIsCurrency0 ? V4Lib.amount1(callerDelta) : V4Lib.amount0(callerDelta)));
+
+        // A chain with minPrebuy = 0 (a launch fee instead) allows no prebuy: v4 rejects a zero swap.
+        if (prebuy == 0) return abi.encode(uint256(0));
 
         // Pay the prebuy up front, then swap it (hook tax included) for the creator's tokens (or the vault's).
         _settle(quoteAsset, prebuy);

@@ -1,6 +1,7 @@
 import { ROBINHOOD_MATH_CONFIG } from './robinhood';
 import { ARC_MATH_CONFIG } from './arc';
 import { ELYSIUM_MATH_CONFIG } from './elysium';
+import { INK_MATH_CONFIG } from './ink';
 import type { ChainMathConfig, LaunchModel } from './types';
 
 /**
@@ -15,6 +16,9 @@ export const CHAIN_MATH_CONFIGS: readonly ChainMathConfig[] = [
   ELYSIUM_MATH_CONFIG,
   // Elysium testnet: Elysium's launch model and parameters.
   { ...ELYSIUM_MATH_CONFIG, chainId: 99801 },
+  INK_MATH_CONFIG,
+  // Ink Sepolia: Ink's launch model and parameters.
+  { ...INK_MATH_CONFIG, chainId: 763373 },
 ];
 
 export function getChainMathConfig(chainId: number): ChainMathConfig | undefined {

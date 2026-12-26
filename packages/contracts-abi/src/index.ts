@@ -27,7 +27,7 @@ import { getChainAbis } from './chains/registry';
 /**
  * Returns the factory ABI registered for the given chain ID.
  * Typed as the Robinhood factory ABI for backward compatibility with existing call sites;
- * in-pool v4 chains (Arc, Elysium) use `gotonInPoolV4FactoryAbi` instead.
+ * in-pool v4 chains (Arc, Elysium, Ink) use `gotonInPoolV4FactoryAbi` instead.
  */
 export function getFactoryV2Abi(chainId?: number): typeof launchpadV2FactoryAbi {
   return getChainAbis(chainId).factoryV2 as unknown as typeof launchpadV2FactoryAbi;

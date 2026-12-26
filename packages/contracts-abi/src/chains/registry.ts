@@ -1,6 +1,7 @@
 import { ROBINHOOD_ABIS } from './robinhood';
 import { ARC_ABIS } from './arc';
 import { ELYSIUM_ABIS } from './elysium';
+import { INK_ABIS } from './ink';
 import type { ChainAbis } from './types';
 
 /**
@@ -11,6 +12,8 @@ import type { ChainAbis } from './types';
 export const ARC_TESTNET_CHAIN_ID = 5042002;
 /** Elysium testnet shares Elysium's contracts and ABIs. */
 export const ELYSIUM_TESTNET_CHAIN_ID = 99801;
+/** Ink Sepolia shares Ink's contracts and ABIs. */
+export const INK_TESTNET_CHAIN_ID = 763373;
 
 export const CHAIN_ABIS: readonly ChainAbis[] = [
   ROBINHOOD_ABIS,
@@ -18,6 +21,8 @@ export const CHAIN_ABIS: readonly ChainAbis[] = [
   { ...ARC_ABIS, chainId: ARC_TESTNET_CHAIN_ID },
   ELYSIUM_ABIS,
   { ...ELYSIUM_ABIS, chainId: ELYSIUM_TESTNET_CHAIN_ID },
+  INK_ABIS,
+  { ...INK_ABIS, chainId: INK_TESTNET_CHAIN_ID },
 ];
 
 export function getChainAbis(chainId?: number): ChainAbis {
