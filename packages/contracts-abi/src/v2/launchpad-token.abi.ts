@@ -561,6 +561,20 @@ export const launchpadTokenAbi = [
   },
   {
     type: 'function',
+    name: 'contractURI',
+    inputs: [],
+    outputs: [{ name: '', type: 'string', internalType: 'string' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'metadataURI',
+    inputs: [],
+    outputs: [{ name: '', type: 'string', internalType: 'string' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'taxLocked',
     inputs: [],
     outputs: [{ name: '', type: 'bool', internalType: 'bool' }],

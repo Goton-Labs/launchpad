@@ -193,6 +193,64 @@ contract LaunchpadToken is ILaunchpadToken {
         return _socials.website;
     }
 
+    /**
+     * @notice Token metadata as a JSON data URI (ERC-7572), which aggregators read for the image and
+     *         links. Built from the launch values, so it never changes after launch.
+     */
+    function contractURI() public view returns (string memory) {
+        return string.concat(
+            'data:application/json;utf8,{"name":"',
+            _json(_name),
+            '","symbol":"',
+            _json(_symbol),
+            '","image":"',
+            _json(_logo),
+            '","external_url":"',
+            _json(_socials.website),
+            '","twitter":"',
+            _json(_socials.twitter),
+            '","telegram":"',
+            _json(_socials.telegram),
+            '"}'
+        );
+    }
+
+    /// @notice Same JSON as contractURI(), under the name other launchpads' tokens use.
+    function metadataURI() external view returns (string memory) {
+        return contractURI();
+    }
+
+    /// @dev Escapes a string for a JSON string value: quotes, backslashes and control characters.
+    function _json(string memory value) private pure returns (string memory) {
+        bytes memory input = bytes(value);
+        uint256 extra;
+        for (uint256 i; i < input.length; ++i) {
+            bytes1 c = input[i];
+            if (c == '"' || c == "\\") extra += 1;
+            else if (uint8(c) < 0x20) extra += 5;
+        }
+        if (extra == 0) return value;
+        bytes memory out = new bytes(input.length + extra);
+        uint256 j;
+        for (uint256 i; i < input.length; ++i) {
+            bytes1 c = input[i];
+            if (c == '"' || c == "\\") {
+                out[j++] = "\\";
+                out[j++] = c;
+            } else if (uint8(c) < 0x20) {
+                out[j++] = "\\";
+                out[j++] = "u";
+                out[j++] = "0";
+                out[j++] = "0";
+                out[j++] = bytes16("0123456789abcdef")[uint8(c) >> 4];
+                out[j++] = bytes16("0123456789abcdef")[uint8(c) & 0x0f];
+            } else {
+                out[j++] = c;
+            }
+        }
+        return string(out);
+    }
+
     function taxConfig() external view override returns (
         uint16 buyTaxBps,
         uint16 sellTaxBps,

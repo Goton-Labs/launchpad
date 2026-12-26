@@ -100,6 +100,31 @@ contract LaunchpadTest is Test {
         assertEq(token.twitter(), "https://x.com/protolaunch");
         assertEq(token.telegram(), "https://t.me/protolaunch");
         assertEq(token.website(), "https://proto.fun");
+
+        string memory expected =
+            'data:application/json;utf8,{"name":"Proto Token","symbol":"PROTO","image":"ipfs://QmLogoHash","external_url":"https://proto.fun","twitter":"https://x.com/protolaunch","telegram":"https://t.me/protolaunch"}';
+        assertEq(token.contractURI(), expected);
+        assertEq(token.metadataURI(), expected);
+    }
+
+    function test_ContractURIEscapesJson() public {
+        ILaunchpadToken.Socials memory socials = ILaunchpadToken.Socials("", "", "", "", "");
+        vm.prank(deployer);
+        LaunchpadToken token = new LaunchpadToken();
+        token.initialize(
+            string(abi.encodePacked('Say "hi"', bytes1(0x0a))),
+            "A\\B",
+            "",
+            "",
+            socials,
+            deployer,
+            address(weth),
+            deployer
+        );
+        assertEq(
+            token.contractURI(),
+            'data:application/json;utf8,{"name":"Say \\"hi\\"\\u000a","symbol":"A\\\\B","image":"","external_url":"","twitter":"","telegram":""}'
+        );
     }
 
     function test_TokenCreatorTaxes() public {
