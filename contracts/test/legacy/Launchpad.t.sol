@@ -458,6 +458,7 @@ contract LaunchpadTest is Test {
 
         // The tax is locked once the launch window closes: there is no way to change it later
         assertTrue(token.taxLocked());
+        assertEq(token.owner(), address(0));
         vm.roll(token.restrictionsEndBlock() + 1);
         vm.prank(deployer);
         vm.expectRevert(LaunchpadToken.TimelockNotExpired.selector);

@@ -298,6 +298,12 @@ contract LaunchpadToken is ILaunchpadToken {
         return true;
     }
 
+    /// @notice Always the zero address: the token has no owner. Its only privileged caller is the
+    /// factory, during launch. Scanners read owner() to report ownership as renounced.
+    function owner() external pure returns (address) {
+        return address(0);
+    }
+
     function setLiquidityPool(address pool) external override onlyFactory {
         if (pool == address(0)) revert ZeroAddress();
         liquidityPool = pool;

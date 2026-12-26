@@ -582,6 +582,13 @@ export const launchpadTokenAbi = [
   },
   {
     type: 'function',
+    name: 'owner',
+    inputs: [],
+    outputs: [{ name: '', type: 'address', internalType: 'address' }],
+    stateMutability: 'pure',
+  },
+  {
+    type: 'function',
     name: 'taxConfig',
     inputs: [],
     outputs: [
