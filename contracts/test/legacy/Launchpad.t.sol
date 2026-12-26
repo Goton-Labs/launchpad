@@ -93,6 +93,13 @@ contract LaunchpadTest is Test {
         assertEq(dc, "https://discord.gg/proto");
         assertEq(web, "https://proto.fun");
         assertEq(fc, "https://warpcast.com/proto");
+
+        // Aggregator aliases read the same stored metadata.
+        assertEq(token.image(), "ipfs://QmLogoHash");
+        assertEq(token.logoURI(), "ipfs://QmLogoHash");
+        assertEq(token.twitter(), "https://x.com/protolaunch");
+        assertEq(token.telegram(), "https://t.me/protolaunch");
+        assertEq(token.website(), "https://proto.fun");
     }
 
     function test_TokenCreatorTaxes() public {
@@ -118,12 +125,9 @@ contract LaunchpadTest is Test {
         // Seed mock pool with tokens before configuring taxes
         token.transfer(mockPool, 10_000_000 * 10**18);
 
-        // Configure 5% buy tax (500 bps) and 10% sell tax (1000 bps) via two-step timelock
-        token.proposeTaxConfig(500, 1000, taxRecipient);
+        // Configure 5% buy tax (500 bps) and 10% sell tax (1000 bps) in the launch window
+        token.setInitialTaxConfig(500, 1000, taxRecipient);
         vm.stopPrank();
-        vm.warp(block.timestamp + 24 hours);
-        vm.prank(deployer);
-        token.acceptTaxConfig();
 
         (uint16 buyBps, uint16 sellBps, address recipient) = token.taxConfig();
         assertEq(buyBps, 500);
@@ -406,7 +410,7 @@ contract LaunchpadTest is Test {
         assertEq(weth.balanceOf(redirect2), 0.7 ether);
     }
 
-    function test_SetTaxConfigRestrictedToDeployer_M01() public {
+    function test_TaxLockedAfterLaunchWindow_M01() public {
         ILaunchpadToken.Socials memory socials = ILaunchpadToken.Socials("", "", "", "", "");
         vm.deal(deployer, 10 ether);
         vm.startPrank(deployer);
@@ -422,49 +426,21 @@ contract LaunchpadTest is Test {
 
         LaunchpadToken token = LaunchpadToken(payable(tokenAddress));
 
-        // Factory cannot call proposeTaxConfig
-        vm.prank(address(factory));
-        vm.expectRevert(LaunchpadToken.Unauthorized.selector);
-        token.proposeTaxConfig(100, 100, address(0));
-
-        // Random address cannot call proposeTaxConfig
+        // Only the deployer or the factory may set the launch tax
         vm.prank(address(0xDEADBEEF));
         vm.expectRevert(LaunchpadToken.Unauthorized.selector);
-        token.proposeTaxConfig(100, 100, address(0));
+        token.setInitialTaxConfig(100, 100, address(0));
 
-        // Deployer proposes — active immediately after 24h timelock
-        vm.prank(deployer);
-        token.proposeTaxConfig(100, 200, deployer);
-
-        // acceptTaxConfig reverts before timelock expires
+        // The tax is locked once the launch window closes: there is no way to change it later
+        assertTrue(token.taxLocked());
+        vm.roll(token.restrictionsEndBlock() + 1);
         vm.prank(deployer);
         vm.expectRevert(LaunchpadToken.TimelockNotExpired.selector);
-        token.acceptTaxConfig();
+        token.setInitialTaxConfig(100, 200, deployer);
 
-        // Warp past timelock and accept
-        vm.warp(block.timestamp + 24 hours);
-        vm.prank(deployer);
-        token.acceptTaxConfig();
-
-        (uint16 buyTax, uint16 sellTax, address taxRecipient) = token.taxConfig();
-        assertEq(buyTax, 100);
-        assertEq(sellTax, 200);
-        assertEq(taxRecipient, deployer);
-
-        // Proposing again while a proposal exists reverts with PendingTaxExists
-        vm.prank(deployer);
-        token.proposeTaxConfig(300, 300, deployer);
-
-        vm.prank(deployer);
-        vm.expectRevert(LaunchpadToken.PendingTaxExists.selector);
-        token.proposeTaxConfig(400, 400, deployer);
-
-        // Cancel clears proposal, allowing new proposal
-        vm.prank(deployer);
-        token.cancelTaxConfig();
-
-        vm.prank(deployer);
-        token.proposeTaxConfig(400, 400, deployer);
+        (uint16 buyTax, uint16 sellTax, ) = token.taxConfig();
+        assertEq(buyTax, 0);
+        assertEq(sellTax, 0);
     }
 
     function test_FactoryOwnershipTransfer_M03() public {

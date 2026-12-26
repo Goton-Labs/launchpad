@@ -561,6 +561,13 @@ export const launchpadTokenAbi = [
   },
   {
     type: 'function',
+    name: 'taxLocked',
+    inputs: [],
+    outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
+    stateMutability: 'pure',
+  },
+  {
+    type: 'function',
     name: 'taxConfig',
     inputs: [],
     outputs: [
