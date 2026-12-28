@@ -121,7 +121,8 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
     address public pendingOwner;
 
     bool private _locked;
-    uint256 private _nonce;
+    /// @notice Launches so far per keccak256(abi.encode(creator, nameHash, symbolHash)); the index salts the next one.
+    mapping(bytes32 => uint256) public launchCountOf;
 
     mapping(address => Launch) public launches;
     address[] public allLaunches;
@@ -183,12 +184,13 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
         GotonFeeSplitterDeployer _splitterDeployer,
         address payable _feeRecipient,
         IVestingVault _vestingVault,
-        ChainParams memory _params
+        ChainParams memory _params,
+        address _owner
     ) {
         if (
             address(_poolManager) == address(0) || address(_hook) == address(0)
                 || address(_splitterDeployer) == address(0) || _feeRecipient == address(0)
-                || address(_vestingVault) == address(0)
+                || address(_vestingVault) == address(0) || _owner == address(0)
         ) revert ZeroAddress();
         // A native quote is paid 1:1 from msg.value.
         if (_nativeScale == 0 || (_quoteAsset == address(0) && _nativeScale != 1)) revert InvalidParams();
@@ -206,7 +208,8 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
         protocolFeeRecipient = _feeRecipient;
         buybackVault = _feeRecipient;
         liquidityVault = _feeRecipient;
-        owner = msg.sender;
+        // Not msg.sender: deployed through CreateX CREATE3 (ADR 006), where the sender is its proxy.
+        owner = _owner;
     }
 
     // ---------------------------------------------------------------------------
@@ -260,7 +263,7 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
         if (prebuy < minPrebuy) revert InvalidPrebuy();
         _validateTax(tax);
 
-        LaunchpadToken token = new LaunchpadToken{salt: _tokenSalt(msg.sender, _nonce++)}();
+        LaunchpadToken token = new LaunchpadToken{salt: _nextTokenSalt(msg.sender, meta.name, meta.symbol)}();
         tokenAddress = address(token);
         // liquidityPool is intentionally never set: LaunchpadToken's own transfer tax and
         // block restrictions would break v4 settlement. Taxes live in the hook instead.
@@ -460,17 +463,25 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
         return allLaunches.length;
     }
 
-    function predictTokenAddress(address creator, uint256 nonce) external view returns (address) {
+    /**
+     * @notice Address of `creator`'s next launch named `name` / `symbol`. The same on every chain
+     *         where this factory has the same address (ADR 006).
+     */
+    function predictTokenAddress(address creator, string calldata name, string calldata symbol)
+        external
+        view
+        returns (address)
+    {
+        bytes32 key = _launchKey(creator, name, symbol);
         bytes32 hash = keccak256(
             abi.encodePacked(
-                bytes1(0xff), address(this), _tokenSalt(creator, nonce), keccak256(type(LaunchpadToken).creationCode)
+                bytes1(0xff),
+                address(this),
+                keccak256(abi.encode(key, launchCountOf[key])),
+                keccak256(type(LaunchpadToken).creationCode)
             )
         );
         return address(uint160(uint256(hash)));
-    }
-
-    function nextNonce() external view returns (uint256) {
-        return _nonce;
     }
 
     function poolKeyOf(address token) external view returns (PoolKey memory) {
@@ -494,8 +505,14 @@ abstract contract GotonInPoolV4Factory is IUnlockCallback, EmergencyPause {
         return quoteIsCurrency0 ? (-FULL_RANGE_TICK, initialTick) : (-initialTick, FULL_RANGE_TICK);
     }
 
-    function _tokenSalt(address creator, uint256 nonce) private pure returns (bytes32) {
-        return keccak256(abi.encode(creator, nonce));
+    function _launchKey(address creator, string calldata name, string calldata symbol) private pure returns (bytes32) {
+        return keccak256(abi.encode(creator, keccak256(bytes(name)), keccak256(bytes(symbol))));
+    }
+
+    /// @dev Same creator, name and symbol give the same salt on every chain; a relaunch takes the next index.
+    function _nextTokenSalt(address creator, string calldata name, string calldata symbol) private returns (bytes32) {
+        bytes32 key = _launchKey(creator, name, symbol);
+        return keccak256(abi.encode(key, launchCountOf[key]++));
     }
 
     function _validateTax(TaxConfig calldata tax) private pure {

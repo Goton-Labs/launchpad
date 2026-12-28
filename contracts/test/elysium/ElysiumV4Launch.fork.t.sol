@@ -44,7 +44,9 @@ contract ElysiumV4LaunchForkTest is Test {
         deployCodeTo("GotonV4Hook.sol:GotonV4Hook", abi.encode(PM, address(this)), HOOK_ADDRESS);
         hook = GotonV4Hook(HOOK_ADDRESS);
         vestingVault = new VestingVault(address(this));
-        factory = new LaunchpadV2FactoryElysium(PM, hook, new GotonFeeSplitterDeployer(), treasury, vestingVault);
+        factory = new LaunchpadV2FactoryElysium(
+            PM, hook, new GotonFeeSplitterDeployer(), treasury, vestingVault, address(this)
+        );
         vestingVault.setLauncher(address(factory), true);
         hook.setFactory(address(factory));
         factory.setRecipients(treasury, buyback, liquidityVault);

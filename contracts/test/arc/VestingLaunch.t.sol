@@ -115,7 +115,8 @@ contract ArcVestingLaunchTest is Test {
             GotonV4Hook(address(hook)),
             new GotonFeeSplitterDeployer(),
             treasury,
-            vault
+            vault,
+            address(this)
         );
         vault.setLauncher(address(factory), true);
         vm.deal(creator, 1_000 ether);
@@ -153,12 +154,76 @@ contract ArcVestingLaunchTest is Test {
     function _creatorWithOrder(bool tokenAfterUsdc) internal returns (address who) {
         for (uint256 i = 0; i < 200; i++) {
             who = address(uint160(uint256(keccak256(abi.encode("creator", i)))));
-            if ((factory.predictTokenAddress(who, factory.nextNonce()) > address(usdc)) == tokenAfterUsdc) {
+            if ((factory.predictTokenAddress(who, _meta().name, _meta().symbol) > address(usdc)) == tokenAfterUsdc) {
                 vm.deal(who, 1_000 ether);
                 return who;
             }
         }
         revert("no candidate");
+    }
+
+    // ---------------------------------------------------------------------------
+    // Token address (ADR 006)
+    // ---------------------------------------------------------------------------
+
+    function test_OwnerIsConstructorArgument() public view {
+        assertEq(factory.owner(), address(this));
+    }
+
+    function test_ConstructorRejectsZeroOwner() public {
+        GotonFeeSplitterDeployer deployer = new GotonFeeSplitterDeployer();
+        vm.expectRevert(GotonInPoolV4Factory.ZeroAddress.selector);
+        new LaunchpadV2FactoryArc(
+            IPoolManagerV4(address(pm)),
+            address(usdc),
+            GotonV4Hook(address(hook)),
+            deployer,
+            treasury,
+            vault,
+            address(0)
+        );
+    }
+
+    function test_TokenAddressFollowsCreatorNameAndSymbol() public {
+        address predicted = factory.predictTokenAddress(creator, "Vest", "VEST");
+        assertTrue(predicted != factory.predictTokenAddress(makeAddr("other"), "Vest", "VEST"), "bound to creator");
+        assertTrue(predicted != factory.predictTokenAddress(creator, "Vest", "VEST2"), "bound to symbol");
+
+        LaunchpadToken first = _launch(CLIFF, DURATION);
+        assertEq(address(first), predicted);
+        assertEq(factory.launchCountOf(keccak256(abi.encode(creator, keccak256("Vest"), keccak256("VEST")))), 1);
+
+        // A relaunch with the same name and symbol takes the next index: a new address, no collision.
+        address next = factory.predictTokenAddress(creator, "Vest", "VEST");
+        assertTrue(next != predicted);
+        assertEq(address(_launch(CLIFF, DURATION)), next);
+    }
+
+    /// @dev Another chain: the same factory address (CREATE3) with different constructor arguments
+    ///      gives the creator the same token address.
+    function test_SameTokenAddressOnAnotherChain() public {
+        uint256 snap = vm.snapshotState();
+        address here = address(_launch(CLIFF, DURATION));
+        vm.revertToState(snap);
+
+        VestingVault otherVault = new VestingVault(address(this));
+        deployCodeTo(
+            "LaunchpadV2FactoryArc.sol:LaunchpadV2FactoryArc",
+            abi.encode(
+                address(pm),
+                address(usdc),
+                address(hook),
+                address(new GotonFeeSplitterDeployer()),
+                payable(makeAddr("otherTreasury")),
+                address(otherVault),
+                makeAddr("otherOwner")
+            ),
+            address(factory)
+        );
+        otherVault.setLauncher(address(factory), true);
+        assertEq(factory.owner(), makeAddr("otherOwner"), "fresh deployment");
+
+        assertEq(address(_launch(CLIFF, DURATION)), here);
     }
 
     // ---------------------------------------------------------------------------
@@ -188,7 +253,7 @@ contract ArcVestingLaunchTest is Test {
     }
 
     function test_EventsForTheIndexer() public {
-        address predicted = factory.predictTokenAddress(creator, factory.nextNonce());
+        address predicted = factory.predictTokenAddress(creator, _meta().name, _meta().symbol);
         _fundPrebuy(PREBUY);
 
         vm.expectEmit(true, true, true, true, address(vault));
@@ -339,7 +404,8 @@ contract ArcVestingLaunchTest is Test {
             GotonV4Hook(address(hook)),
             deployer,
             treasury,
-            IVestingVault(address(0))
+            IVestingVault(address(0)),
+            address(this)
         );
     }
 }

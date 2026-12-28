@@ -26,7 +26,7 @@ export const ARC_OPENING_FDV_USDC = 2_480.744058;
 export const ARC_GRADUATION_FDV_USDC = 45_078.87;
 
 // Launch rules
-export const ARC_MIN_PREBUY_USDC6 = 4_500_000n; // 4.50 USDC
+export const ARC_MIN_PREBUY_USDC6 = 0n; // optional: a launch fee is charged instead
 export const ARC_MIN_PREBUY_WEI = ARC_MIN_PREBUY_USDC6 * 10n ** 12n;
 export const ARC_MAX_DEV_BUY_BPS = 500; // 5% of supply
 export const ARC_PROTOCOL_FEE_BPS = 3_000; // protocol cut of every tax payment

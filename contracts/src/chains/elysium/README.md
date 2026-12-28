@@ -22,7 +22,7 @@ as Eleos, Montra and Ascend use the same shape: a v4 pool with a launchpad hook,
    `address(0)`, so it is always currency0.
 2. 100% of supply is added as single-sided liquidity over `[-887200, 173200]`. The position is owned
    by the factory, which cannot remove it: locked forever.
-3. The creator's prebuy (≥ 0.05 HYPE, ≤ 5% of supply) is swapped in the same transaction.
+3. The creator's prebuy (optional, ≤ 5% of supply) is swapped in the same transaction.
 4. Graduation is in place: the hook flips `bonded` to false once price crosses bond tick 144200
    (≈ 546.7 HYPE market cap, the same 18.17x as Arc). Trading continues in the same pool.
 

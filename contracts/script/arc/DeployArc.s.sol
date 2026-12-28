@@ -9,6 +9,7 @@ import {GotonV4Router} from "../../src/core/GotonV4Router.sol";
 import {GotonV4Buyback} from "../../src/core/GotonV4Buyback.sol";
 import {VestingVault} from "../../src/core/VestingVault.sol";
 import {HookMiner} from "../lib/HookMiner.sol";
+import {SameAddress} from "../lib/SameAddress.sol";
 import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
 
 /**
@@ -17,7 +18,7 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *           1. GotonV4Hook via CREATE2 at an address whose low bits equal its permission
  *              flags (0x20CC), mined in this script.
  *           2. GotonFeeSplitterDeployer + LaunchpadV2FactoryArc (Argus portal defaults: open tick 405400, bond tick 376400,
- *              4.50 USDC min prebuy, 5% max dev buy, 30% protocol cut, 0 launch fee).
+ *              optional prebuy, 5% max dev buy), then 20% protocol cut and a 1 USDC launch fee.
  *           3. hook.setFactory(factory), sent by the hook admin: the deployer, or with OWNER_SAFE
  *              the Safe after the deploy (the script logs the call; launches revert until then).
  *           4. GotonV4Router (frontend swaps; accepts native USDC msg.value for buys).
@@ -37,6 +38,9 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *   ARC_POOL_MANAGER_V4        - Uniswap v4 PoolManager
  *   ARC_USDC                   - USDC ERC-20 (6 decimals)
  *   ARC_PROTOCOL_FEE_BPS       - protocol cut of each tax payment (default 2000 = 20%, max 3000)
+ *   ARC_MIN_PREBUY_USDC6       - smallest creator prebuy, in USDC units (default 0: optional)
+ *   ARC_LAUNCH_FEE_WEI         - flat fee per launch, in native USDC wei (18 dp; default 1 USDC,
+ *                                max 10 USDC), charged instead of a mandatory prebuy
  *   OWNER_SAFE                 - Safe multisig that takes ownership and is the hook admin, whose
  *                                pause/guardian/setFactory rights are immutable (required on mainnet
  *                                unless ALLOW_EOA_OWNER=true); also the default fee recipient
@@ -117,9 +121,14 @@ contract DeployArc is Script {
     ) internal returns (address factory, address hook, address router) {
         GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, hookAdmin);
         VestingVault vestingVault = new VestingVault(deployer);
-        factory = address(
-            new LaunchpadV2FactoryArc(
-                poolManager, usdc, gotonHook, new GotonFeeSplitterDeployer(), feeRecipient, vestingVault
+        // CREATE3 through CreateX: the same factory address on every chain (ADR 006).
+        factory = SameAddress.deploy(
+            deployer,
+            abi.encodePacked(
+                type(LaunchpadV2FactoryArc).creationCode,
+                abi.encode(
+                    poolManager, usdc, gotonHook, new GotonFeeSplitterDeployer(), feeRecipient, vestingVault, deployer
+                )
             )
         );
         vestingVault.setLauncher(factory, true);
@@ -149,10 +158,15 @@ contract DeployArc is Script {
         }
     }
 
-    /// @dev Protocol cut for new launches; the factory enforces the 30% cap.
+    /// @dev Launch economics from the env; the factory enforces every cap (protocol cut 30%,
+    ///      launch fee 10 USDC). Like Ink, a flat launch fee replaces the mandatory prebuy.
     function _setProtocolFee(LaunchpadV2FactoryArc f) internal {
         uint16 protocolFeeBps = uint16(vm.envOr("ARC_PROTOCOL_FEE_BPS", uint256(2_000)));
-        if (protocolFeeBps == f.protocolFeeBps()) return;
-        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuy(), f.maxDevBuyBps(), protocolFeeBps);
+        uint256 minPrebuy = vm.envOr("ARC_MIN_PREBUY_USDC6", uint256(0));
+        if (protocolFeeBps != f.protocolFeeBps() || minPrebuy != f.minPrebuy()) {
+            f.setLaunchParams(f.initialTick(), f.bondTick(), minPrebuy, f.maxDevBuyBps(), protocolFeeBps);
+        }
+        uint256 launchFee = vm.envOr("ARC_LAUNCH_FEE_WEI", uint256(1 ether));
+        if (launchFee != f.launchFee()) f.setLaunchFee(launchFee);
     }
 }

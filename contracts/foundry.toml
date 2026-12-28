@@ -7,6 +7,8 @@ optimizer = true
 optimizer_runs = 200
 via_ir = true
 evm_version = "cancun"
+# LaunchOfficial reads its metadata file; nothing else is readable from scripts or tests.
+fs_permissions = [{ access = "read", path = "./script/official" }]
 
 # GT-06: every invariant suite runs at least 256 sequences of 500 calls. A reverting call is
 # discarded, not a failure: handlers probe paths that must revert (unauthorized callbacks,

@@ -9,6 +9,7 @@ import {GotonV4Router} from "../../src/core/GotonV4Router.sol";
 import {GotonV4Buyback} from "../../src/core/GotonV4Buyback.sol";
 import {VestingVault} from "../../src/core/VestingVault.sol";
 import {HookMiner} from "../lib/HookMiner.sol";
+import {SameAddress} from "../lib/SameAddress.sol";
 import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
 
 /**
@@ -126,9 +127,12 @@ contract DeployInk is Script {
     ) internal returns (address factory, address hook, address router) {
         GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, hookAdmin);
         VestingVault vestingVault = new VestingVault(deployer);
-        factory = address(
-            new LaunchpadV2FactoryInk(
-                poolManager, gotonHook, new GotonFeeSplitterDeployer(), feeRecipient, vestingVault
+        // CREATE3 through CreateX: the same factory address on every chain (ADR 006).
+        factory = SameAddress.deploy(
+            deployer,
+            abi.encodePacked(
+                type(LaunchpadV2FactoryInk).creationCode,
+                abi.encode(poolManager, gotonHook, new GotonFeeSplitterDeployer(), feeRecipient, vestingVault, deployer)
             )
         );
         vestingVault.setLauncher(factory, true);

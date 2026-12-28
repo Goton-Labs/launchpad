@@ -17,7 +17,7 @@ export const ELYSIUM_BOND_SQRT_PRICE_X96 = 107148536988744448651341054798595n;
 /** Liquidity of the locked launch position. */
 export const ELYSIUM_LAUNCH_LIQUIDITY = 173459393557747126646573n;
 
-export const ELYSIUM_MIN_PREBUY_WEI = 50_000_000_000_000_000n; // 0.05 HYPE
+export const ELYSIUM_MIN_PREBUY_WEI = 0n; // optional: a launch fee is charged instead
 // Equivalent constant-product reserves (pre-fee), derived from ELYSIUM_LAUNCH_LIQUIDITY
 export const ELYSIUM_VIRTUAL_QUOTE_WEI = 30_088_161_213_421_405_382n; // ≈ 30.09 HYPE
 export const ELYSIUM_GRADUATION_TARGET_WEI = 98_171_817_024_662_821_595n; // HYPE bought to reach the bond tick

@@ -28,7 +28,8 @@ contract LaunchpadV2FactoryArc is GotonInPoolV4Factory {
         GotonV4Hook _hook,
         GotonFeeSplitterDeployer _splitterDeployer,
         address payable _feeRecipient,
-        IVestingVault _vestingVault
+        IVestingVault _vestingVault,
+        address _owner
     )
         GotonInPoolV4Factory(
             _poolManager,
@@ -38,7 +39,8 @@ contract LaunchpadV2FactoryArc is GotonInPoolV4Factory {
             _splitterDeployer,
             _feeRecipient,
             _vestingVault,
-            ChainParams({initialTick: 405_400, bondTick: 376_400, minPrebuy: 4_500_000, maxLaunchFee: 10 ether})
+            ChainParams({initialTick: 405_400, bondTick: 376_400, minPrebuy: 4_500_000, maxLaunchFee: 10 ether}),
+            _owner
         )
     {
         if (_usdc == address(0)) revert ZeroAddress();

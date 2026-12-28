@@ -21,7 +21,7 @@ migration and no Uniswap V3 dependency (V3 is deployed on Arc, but Goton does no
    (fee 1%, tickSpacing 200, hook `GotonV4Hook`) at tick 405400 (≈ $2,480.74 market cap).
 2. 100% of supply is added as single-sided liquidity over `[-887200, 405400]` (mirrored when the token
    sorts before USDC). The position is owned by the factory, which cannot remove it: locked forever.
-3. The creator's prebuy (≥ 4.50 USDC, ≤ 5% of supply) is swapped in the same transaction.
+3. The creator's prebuy (optional, ≤ 5% of supply) is swapped in the same transaction.
 4. Graduation is in place: the hook flips `bonded` to false once price crosses bond tick 376400
    (≈ $45,078.87 market cap, ~8,094 USDC bought). Trading continues in the same pool.
 

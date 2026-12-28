@@ -20,7 +20,7 @@ contract FeeCapsTest is Test {
 
     function test_ArcFactory_LaunchFeeCappedAtTenUsdc() public {
         LaunchpadV2FactoryArc factory =
-            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT);
+            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT, address(this));
         assertEq(factory.launchFee(), 0, "no launch fee by default");
 
         factory.setLaunchFee(10 ether);
@@ -32,7 +32,7 @@ contract FeeCapsTest is Test {
 
     function test_ArcFactory_ProtocolCutCappedAtThirtyPercent() public {
         LaunchpadV2FactoryArc factory =
-            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT);
+            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT, address(this));
         int24 initialTick = factory.initialTick();
         int24 bondTick = factory.bondTick();
         uint256 minPrebuy = factory.minPrebuy();
@@ -47,7 +47,7 @@ contract FeeCapsTest is Test {
 
     function test_ArcFactory_DevBuyCappedAtTenPercent() public {
         LaunchpadV2FactoryArc factory =
-            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT);
+            new LaunchpadV2FactoryArc(PM, USDC, HOOK, new GotonFeeSplitterDeployer(), treasury, VAULT, address(this));
         int24 initialTick = factory.initialTick();
         int24 bondTick = factory.bondTick();
         uint256 minPrebuy = factory.minPrebuy();
@@ -61,8 +61,9 @@ contract FeeCapsTest is Test {
     }
 
     function test_Graduator_ProtocolCutCappedAtThirtyPercent() public {
-        GotonFeeSplitter.Split memory split =
-            GotonFeeSplitter.Split({protocolBps: 3_000, holdersBps: 5_000, burnBps: 0, creatorBps: 5_000, liquidityBps: 0});
+        GotonFeeSplitter.Split memory split = GotonFeeSplitter.Split({
+            protocolBps: 3_000, holdersBps: 5_000, burnBps: 0, creatorBps: 5_000, liquidityBps: 0
+        });
         GotonV4Graduator graduator = new GotonV4Graduator(PM, HOOK, new GotonFeeSplitterDeployer(), treasury, split);
 
         split.protocolBps = 3_001;

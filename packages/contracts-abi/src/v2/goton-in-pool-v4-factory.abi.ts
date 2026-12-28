@@ -213,6 +213,25 @@ export const gotonInPoolV4FactoryAbi = [
   },
   {
     type: 'function',
+    name: 'launchCountOf',
+    inputs: [
+      {
+        name: '',
+        type: 'bytes32',
+        internalType: 'bytes32',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'launchFee',
     inputs: [],
     outputs: [
@@ -546,19 +565,6 @@ export const gotonInPoolV4FactoryAbi = [
   },
   {
     type: 'function',
-    name: 'nextNonce',
-    inputs: [],
-    outputs: [
-      {
-        name: '',
-        type: 'uint256',
-        internalType: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
     name: 'owner',
     inputs: [],
     outputs: [
@@ -672,9 +678,14 @@ export const gotonInPoolV4FactoryAbi = [
         internalType: 'address',
       },
       {
-        name: 'nonce',
-        type: 'uint256',
-        internalType: 'uint256',
+        name: 'name',
+        type: 'string',
+        internalType: 'string',
+      },
+      {
+        name: 'symbol',
+        type: 'string',
+        internalType: 'string',
       },
     ],
     outputs: [

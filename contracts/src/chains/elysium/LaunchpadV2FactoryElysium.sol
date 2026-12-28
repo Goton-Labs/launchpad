@@ -22,7 +22,8 @@ contract LaunchpadV2FactoryElysium is GotonInPoolV4Factory {
         GotonV4Hook _hook,
         GotonFeeSplitterDeployer _splitterDeployer,
         address payable _feeRecipient,
-        IVestingVault _vestingVault
+        IVestingVault _vestingVault,
+        address _owner
     )
         GotonInPoolV4Factory(
             _poolManager,
@@ -32,7 +33,8 @@ contract LaunchpadV2FactoryElysium is GotonInPoolV4Factory {
             _splitterDeployer,
             _feeRecipient,
             _vestingVault,
-            ChainParams({initialTick: 173_200, bondTick: 144_200, minPrebuy: 0.05 ether, maxLaunchFee: 1 ether})
+            ChainParams({initialTick: 173_200, bondTick: 144_200, minPrebuy: 0.05 ether, maxLaunchFee: 1 ether}),
+            _owner
         )
     {}
 }

@@ -89,7 +89,9 @@ contract ArcV4LaunchForkTest is Test {
         deployCodeTo("GotonV4Hook.sol:GotonV4Hook", abi.encode(PM, address(this)), HOOK_ADDRESS);
         hook = GotonV4Hook(HOOK_ADDRESS);
         vestingVault = new VestingVault(address(this));
-        factory = new LaunchpadV2FactoryArc(PM, USDC, hook, new GotonFeeSplitterDeployer(), treasury, vestingVault);
+        factory = new LaunchpadV2FactoryArc(
+            PM, USDC, hook, new GotonFeeSplitterDeployer(), treasury, vestingVault, address(this)
+        );
         vestingVault.setLauncher(address(factory), true);
         hook.setFactory(address(factory));
         factory.setRecipients(treasury, buyback, liquidityVault);
@@ -164,7 +166,7 @@ contract ArcV4LaunchForkTest is Test {
     function _creatorWithOrder(bool tokenAfterUsdc) internal returns (address who) {
         for (uint256 i = 0; i < 200; i++) {
             who = address(uint160(uint256(keccak256(abi.encode("creator", i)))));
-            if ((factory.predictTokenAddress(who, factory.nextNonce()) > USDC) == tokenAfterUsdc) {
+            if ((factory.predictTokenAddress(who, _meta().name, _meta().symbol) > USDC) == tokenAfterUsdc) {
                 vm.deal(who, 1_000 ether);
                 return who;
             }

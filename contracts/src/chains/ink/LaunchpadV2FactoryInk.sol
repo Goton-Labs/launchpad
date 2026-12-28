@@ -24,7 +24,8 @@ contract LaunchpadV2FactoryInk is GotonInPoolV4Factory {
         GotonV4Hook _hook,
         GotonFeeSplitterDeployer _splitterDeployer,
         address payable _feeRecipient,
-        IVestingVault _vestingVault
+        IVestingVault _vestingVault,
+        address _owner
     )
         GotonInPoolV4Factory(
             _poolManager,
@@ -34,7 +35,8 @@ contract LaunchpadV2FactoryInk is GotonInPoolV4Factory {
             _splitterDeployer,
             _feeRecipient,
             _vestingVault,
-            ChainParams({initialTick: 202_000, bondTick: 173_000, minPrebuy: 0, maxLaunchFee: 0.01 ether})
+            ChainParams({initialTick: 202_000, bondTick: 173_000, minPrebuy: 0, maxLaunchFee: 0.01 ether}),
+            _owner
         )
     {}
 }
