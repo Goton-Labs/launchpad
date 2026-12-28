@@ -23,13 +23,12 @@ can read, test and verify the code that runs on-chain.
 
 ## Official $GOTON
 
-Any other token named goton is not ours.
+`0x75cfe03aF1d0fC8355DbFeA8f2A5104b00222Bad` on Robinhood Chain, Arc Network, Elysium and Ink.
 
-| Network         | Address                                      |
-| --------------- | -------------------------------------------- |
-| Robinhood Chain | `0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9` |
-| Arc Network     | `0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86` |
-| Elysium         | `0xE3060d51F616C1A4042D33ae57698333c3a17772` |
+The address is the same on each network, but each token has its own supply, price and pool. Earlier
+GOTON tokens launched by the team are listed in the
+[docs](https://docs.goton.fun/integration/api#market-data-elsewhere). Any other token named goton is
+not ours.
 
 ## Elsewhere
 
