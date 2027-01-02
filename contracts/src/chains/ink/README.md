@@ -6,7 +6,7 @@
 - **Chain ID**: 57073 (Sepolia testnet 763373)
 - **Network Type**: OP Stack L2 (Superchain) settling to Ethereum, 1 s blocks
 - **Native Gas Asset**: ETH (18 decimals); WETH is the OP Stack predeploy `0x4200000000000000000000000000000000000006`
-- **RPC Endpoint**: `https://rpc-gel.inkonchain.com` (alternative `https://rpc-qnd.inkonchain.com`)
+- **RPC Endpoint**: `https://rpc-gel.inkonchain.com` (alternative `https://ink-rpc.publicnode.com`)
 - **Block Explorer**: `https://explorer.inkonchain.com` (Blockscout)
 - **Docs**: `https://docs.inkonchain.com`
 
